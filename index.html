@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Paint Shop!</title>
+<meta name="description" content="Help test Paint Shop, a cozy colour-mixing game for Android.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --ink: #5a3a30; --soft: #a5786a; --pink: #ff8fa3; --pinkDeep: #e8697f; --mint: #7ab8aa; --cream: #fffaf4; --edge: #e8c4b0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 17px/1.5 "Nunito", "Segoe UI Rounded", "Segoe UI", system-ui, sans-serif;
+         background: linear-gradient(#ffe6d2, #ffceb6) fixed; min-height: 100vh; }
+  .drips { height: 120px; position: relative; overflow: hidden; }
+  .drips::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 18px; background: var(--pink); }
+  .drips i { position: absolute; top: 0; width: 30px; border-radius: 0 0 15px 15px; }
+  main { max-width: 560px; margin: -40px auto 0; padding: 0 18px 60px; position: relative; }
+  h1 { margin: 0 0 6px; text-align: center; font-size: clamp(40px, 11vw, 62px); line-height: 1.05; font-weight: 900; color: var(--pink);
+       -webkit-text-stroke: 0; text-shadow: 0 0 0 #fff, 3px 3px 0 #fff, -3px -3px 0 #fff, 3px -3px 0 #fff, -3px 3px 0 #fff, 0 4px 0 #fff, 0 8px 14px rgba(150,80,60,.25); }
+  .lead { text-align: center; color: var(--soft); font-weight: 700; margin: 0 0 22px; }
+  .card { background: var(--cream); border-radius: 26px; padding: 22px 22px; margin: 0 0 18px; box-shadow: 0 6px 0 var(--edge), 0 12px 24px rgba(160,90,60,.12); }
+  .hero { display: flex; gap: 16px; align-items: center; }
+  .hero img.shot { width: 38%; max-width: 170px; border-radius: 18px; border: 7px solid #3c2824; transform: rotate(-4deg); flex: none; }
+  .hero h2 { margin: 0 0 4px; font-size: 30px; font-weight: 900; }
+  .hero p { margin: 0; color: var(--soft); font-weight: 700; font-size: 15px; }
+  h3 { margin: 0 0 10px; font-size: 24px; font-weight: 900; }
+  .need h3 { color: var(--pink); } .get h3 { color: var(--mint); }
+  ol, ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-weight: 700; }
+  li b { flex: none; width: 34px; height: 34px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: 17px; }
+  .need li b { background: var(--pink); } .get li b { background: var(--mint); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .two .card { margin: 0; } .twowrap { margin: 0 0 18px; }
+  @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+  .getrow { display: flex; align-items: flex-end; gap: 8px; }
+  .getrow img { width: 96px; margin: -30px -8px -10px 0; }
+  form label { display: block; font-weight: 800; margin: 16px 0 6px; }
+  form .hint { display: block; font-weight: 600; color: var(--soft); font-size: 14px; margin: -2px 0 6px; }
+  input[type=text], input[type=email], textarea { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid #f0d4c2; border-radius: 14px; padding: 11px 13px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--pink); }
+  textarea { min-height: 80px; resize: vertical; }
+  .phones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .phones label { margin: 0; }
+  .phones input { position: absolute; opacity: 0; }
+  .phones span { display: inline-block; padding: 9px 16px; border-radius: 999px; background: #f6e4d6; color: var(--soft); font-weight: 800; cursor: pointer; }
+  .phones input:checked + span { background: var(--mint); color: #fff; box-shadow: 0 3px 0 #5d998c; }
+  .phones input:focus-visible + span { outline: 3px solid var(--pink); }
+  .note { border-radius: 14px; padding: 12px 14px; margin: 12px 0 0; font-weight: 700; font-size: 15px; }
+  .note.ios { background: #fde7ec; } .note.auto { background: #e6f4f0; }
+  button { margin-top: 20px; width: 100%; font: inherit; font-size: 20px; font-weight: 900; color: #fff; background: var(--pink); border: 0; border-radius: 18px; padding: 14px; cursor: pointer; box-shadow: 0 5px 0 var(--pinkDeep); }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pinkDeep); }
+  button:disabled { opacity: .6; }
+  .err { color: #c0485e; font-weight: 800; margin: 10px 0 0; }
+  .thanks { text-align: center; }
+  .thanks img { width: 150px; }
+  .thanks ol { text-align: left; counter-reset: s; margin: 14px 0 0; }
+  .fine { text-align: center; color: var(--soft); font-size: 13px; font-weight: 600; margin: 8px 6px 0; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="drips" aria-hidden="true"></div>
+<main>
+  <h1>Hi! Please test<br>my game!</h1>
+  <p class="lead">I made a cozy little game and need a few friends to try it before it goes on Google Play.</p>
+
+  <section class="card hero">
+    <img class="shot" src="shot.jpg" alt="Paint Shop: tinting a can of paint to match a customer's colour">
+    <div>
+      <h2>Paint Shop</h2>
+      <p>Customers bring a colour, you mix it, shake it and ring it up. Upgrades, a recipe book, and Mittens the shop cat.</p>
+    </div>
+  </section>
+
+  <div class="two twowrap">
+    <section class="card need">
+      <h3>What I need</h3>
+      <ol>
+        <li><b>1</b><span>An Android phone</span></li>
+        <li><b>2</b><span>Your Google Play email</span></li>
+        <li><b>3</b><span>Stay in the test 14 days</span></li>
+        <li><b>4</b><span>Play a few times, send a note</span></li>
+      </ol>
+    </section>
+    <section class="card get">
+      <h3>What you get</h3>
+      <ul>
+        <li><b>$</b><span>$5 thank-you from me</span></li>
+        <li><b>★</b><span>Play it first, free</span></li>
+      </ul>
+      <div class="getrow"><ul><li><b>♥</b><span>Mittens!</span></li></ul><img src="mittens.png" alt="Mittens, a black cat with white socks, sitting on a paint can"></div>
+    </section>
+  </div>
+
+  <section class="card" id="signup">
+    <h3>Sign me up!</h3>
+    <form id="form" novalidate>
+      <label for="name">Name or nickname</label>
+      <input type="text" id="name" autocomplete="nickname" required maxlength="80">
+
+      <label>Phone</label>
+      <div class="phones" role="radiogroup" aria-label="Phone">
+        <label><input type="radio" name="phone" value="Android"><span>Android</span></label>
+        <label><input type="radio" name="phone" value="iPhone"><span>iPhone</span></label>
+        <label><input type="radio" name="phone" value="Other"><span>Other</span></label>
+      </div>
+      <p class="note auto hidden" id="autoNote">Looks like you're on an Android phone, so I picked that for you.</p>
+      <p class="note ios hidden" id="iosNote">Paint Shop is Android-only for now, sorry! Leave your email anyway and I'll tell you if an iPhone version happens. 💕</p>
+
+      <label for="email">Google Play email</label>
+      <span class="hint" id="emailHint">The Google account your phone's Play Store uses (usually your Gmail). Google only lets that exact account into the test.</span>
+      <input type="email" id="email" autocomplete="email" required maxlength="120">
+
+      <div id="androidOnly">
+        <label for="pay">How should I send your $5? <small style="color:var(--soft);font-weight:600">(optional)</small></label>
+        <span class="hint">Venmo, PayPal, Cash App… whatever's easiest for you.</span>
+        <input type="text" id="pay" maxlength="120">
+      </div>
+
+      <label for="notes">Anything else? <small style="color:var(--soft);font-weight:600">(optional)</small></label>
+      <textarea id="notes" maxlength="1000"></textarea>
+
+      <p class="err hidden" id="err" role="alert"></p>
+      <button type="submit" id="go">Count me in! 🎨</button>
+    </form>
+  </section>
+
+  <section class="card thanks hidden" id="thanks" tabindex="-1">
+    <img src="mittens.png" alt="">
+    <h3 id="thanksTitle">Thank you!! 💕</h3>
+    <p id="thanksBody">You're on the list. Here's what happens next:</p>
+    <ol id="nextSteps">
+      <li><b style="background:var(--pink)">1</b><span>I add you to the test and send you a link (usually within a day).</span></li>
+      <li><b style="background:var(--pink)">2</b><span>Open it on your phone, signed in with the same Google account, and tap <i>Become a tester</i>.</span></li>
+      <li><b style="background:var(--pink)">3</b><span>Install Paint Shop from Google Play, play a little, and stay in the test for 14 days.</span></li>
+    </ol>
+  </section>
+
+  <p class="fine">Your answers go only to me, the game's maker, and are only used to add you to the test and send your thank-you. Questions? <a href="mailto:zoes21bots@gmail.com" style="color:var(--pinkDeep)">zoes21bots@gmail.com</a> · <a href="https://zoebubbl.github.io/paint-shop-privacy/" style="color:var(--pinkDeep)">Game privacy policy</a></p>
+</main>
+
+<script>
+// ---- where answers go: a Google Form that fills Zoe's Google Sheet.
+// FORM_ID is the long id in the form's link; each entry.N is a question's field name in that form.
+const FORM = { id: "", entries: { name: "", email: "", phone: "", pay: "", notes: "" } };
+
+// drips across the top, like the game's banner
+const colors = ["#ff8fa3", "#ffd166", "#45c4b4", "#8fb8ff", "#b28dff", "#6fd08c", "#ffb347"];
+const drips = document.querySelector(".drips");
+for (let x = 14, i = 0; x < 100; x += 8 + (i * 37 % 5), i++) {
+  const d = document.createElement("i");
+  d.style.left = x + "%"; d.style.height = (40 + (i * 53 % 70)) + "px"; d.style.background = colors[i % colors.length];
+  drips.appendChild(d);
+}
+
+// pick the phone for them
+const $ = id => document.getElementById(id);
+const ua = navigator.userAgent;
+const guess = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPhone" : null;
+function phoneChanged() {
+  const v = (document.querySelector("input[name=phone]:checked") || {}).value;
+  $("iosNote").classList.toggle("hidden", v !== "iPhone");
+  $("androidOnly").classList.toggle("hidden", v === "iPhone");
+  $("emailHint").textContent = v === "iPhone" ? "Where should I tell you if an iPhone version happens?"
+    : "The Google account your phone's Play Store uses (usually your Gmail). Google only lets that exact account into the test.";
+  $("go").textContent = v === "iPhone" ? "Tell me later 💕" : "Count me in! 🎨";
+}
+document.querySelectorAll("input[name=phone]").forEach(r => r.addEventListener("change", () => { $("autoNote").classList.add("hidden"); phoneChanged(); }));
+if (guess) {
+  document.querySelector(`input[name=phone][value=${guess}]`).checked = true;
+  if (guess === "Android") $("autoNote").classList.remove("hidden");
+  phoneChanged();
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const phone = (document.querySelector("input[name=phone]:checked") || {}).value;
+  const problem = !v("name") ? "Please add a name or nickname." : !phone ? "Which kind of phone do you have?"
+    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")) ? "That email doesn't look quite right." : "";
+  $("err").textContent = problem; $("err").classList.toggle("hidden", !problem);
+  if (problem) return;
+  $("go").disabled = true; $("go").textContent = "Sending…";
+  try {
+    if (!FORM.id) throw new Error("not connected");
+    const body = new URLSearchParams();
+    const E = FORM.entries;
+    body.append(`entry.${E.name}`, v("name"));
+    body.append(`entry.${E.email}`, v("email"));
+    body.append(`entry.${E.phone}`, phone);
+    if (phone !== "iPhone" && v("pay")) body.append(`entry.${E.pay}`, v("pay"));
+    if (v("notes")) body.append(`entry.${E.notes}`, v("notes"));
+    // Google Forms doesn't allow reading the reply from another site, so success = the request went out
+    await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`, { method: "POST", mode: "no-cors", body });
+  } catch (err) {
+    $("go").disabled = false; phoneChanged();
+    $("err").textContent = FORM.id ? "Hmm, that didn't send. Check your connection and try again?" : "Sign-ups open soon!";
+    $("err").classList.remove("hidden");
+    return;
+  }
+  if (phone === "iPhone") {
+    $("thanksTitle").textContent = "Got it, thank you! 💕";
+    $("thanksBody").textContent = "I'll let you know if Paint Shop comes to iPhone.";
+    $("nextSteps").classList.add("hidden");
+  }
+  $("signup").classList.add("hidden");
+  $("thanks").classList.remove("hidden");
+  $("thanks").focus();
+});
+</script>
+</body>
+</html>
